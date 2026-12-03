@@ -15,4 +15,11 @@
     <PackageReference Include="Microsoft.ML" Version="6.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Depodaki hazır model: veri seti indirilmeden de uygulama tahmin yapabilsin -->
+    <None Update="Model\meyve-modeli.zip">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
