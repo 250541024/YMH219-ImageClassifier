@@ -11,13 +11,17 @@ C#, Windows Forms ve **ML.NET** ile yazılmış bir masaüstü uygulaması. Seç
 
 ## Ekran Görüntüleri
 
-**Tahmin:** seçilen görüntü PictureBox'ta gösterilir; tahmin edilen sınıf ve güven skoru sağda yazılır.
+**Tahmin:** seçilen görüntü PictureBox'ta gösterilir. Tahmin edilen sınıf ve güven skoru sağda yazılır; altında tüm sınıfların olasılıkları yüksekten düşüğe çubuklarla listelenir.
 
 ![Tahmin](docs/screenshots/01-tahmin.png)
 
 **Model eğitimi:** "Modeli Veri Setiyle Yeniden Eğit" düğmesi modeli arka planda eğitir ve test doğruluğunu gösterir.
 
 ![Model eğitimi](docs/screenshots/02-model-egitimi.png)
+
+**Hata yönetimi:** desteklenmeyen, bulunamayan veya bozuk bir dosya seçilirse Türkçe bir uyarı çıkar. Önceki görüntü ve tahmin temizlenir; böylece eski sonuç yeni dosyanınmış gibi görünmez.
+
+![Hata yönetimi](docs/screenshots/03-hata.png)
 
 ## Kullanılan Teknolojiler ve NuGet Paketleri
 
@@ -73,17 +77,19 @@ Görüntüler depoya eklenmez (`.gitignore` → `/dataset/`); betikle indirilir.
 | En az iki kategorili etiketli veri setiyle model eğitilmeli (Model Builder veya kod) | 4 sınıflı Fruits-360 alt kümesi, **kodla** eğitim: `ModelTrainer` |
 | Kullanıcı görüntü seçebilmeli, tahmin edilen kategori gösterilmeli | **Görüntü Seç…** → `ClassifierModel.Predict` → büyük yazıyla sınıf adı |
 | Seçilen görüntü PictureBox'ta gösterilmeli | `pbImage` (`SizeMode = Zoom`) |
-| Tahmin edilen etiket ve güven skoru gösterilmeli | "Güven skoru: %97,1" ve `ProgressBar` |
+| Tahmin edilen etiket ve güven skoru gösterilmeli | "Güven skoru: %97,1", `ProgressBar` ve tüm sınıfların skor listesi |
 | Geçersiz/bulunamayan dosya veya model için hata yönetimi | Bulunamayan, desteklenmeyen veya bozuk görüntü → `InvalidImageException`; eksik veya bozuk model → `ModelException`. Hepsi Türkçe mesajla bildirilir, uygulama kapanmaz. Model yoksa başlıkta "MODEL YOK" yazar. |
 
 ### İsteğe bağlı geliştirmeler
 
 - **Üç veya daha fazla kategori:** 4 sınıf (Elma, Muz, Portakal, Çilek)
+- **Tüm sınıfların güven skorlarını listeleme:** "Tüm Sınıfların Skorları" bölümünde her sınıf, olasılık çubuğu ve yüzdesiyle gösterilir. En olası sınıf yeşil ve kalın yazılır (`ListBox`, `OwnerDrawFixed` ile kendi çizimimiz).
 
 ### Ek olarak
 
 - Model, uygulama içinden veri setiyle yeniden eğitilebilir; eğitim arka planda çalışır (arayüz donmaz) ve test doğruluğu gösterilir.
 - Başlıktaki gösterge model durumunu gösterir: **MODEL HAZIR**, **EĞİTİLİYOR…**, **MODEL YOK**.
+- Model bilgisinde sınıflar Türkçe alfabe sırasıyla yazılır (Çilek, Elma, Muz, Portakal).
 
 ## Proje Yapısı
 
@@ -95,7 +101,7 @@ YMH219-ImageClassifier/
 ├── docs/screenshots/                README ekran görüntüleri
 └── ImageClassifier/
     ├── Program.cs
-    ├── MainForm.cs / .Designer.cs   Arayüz: görüntü seçme, tahmin gösterme, eğitim düğmesi
+    ├── MainForm.cs / .Designer.cs   Arayüz: görüntü seçme, tahmin ve skor listesi, eğitim düğmesi
     ├── Model/
     │   └── meyve-modeli.zip         Eğitilmiş hazır model
     ├── Models/

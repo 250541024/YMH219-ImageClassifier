@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using ImageClassifier.Models;
@@ -110,7 +111,7 @@ namespace ImageClassifier
             {
                 SetStatus("●  MODEL HAZIR", ReadyColor);
                 lblModelInfo.Text =
-                    "Sınıflar (" + model.Classes.Count + "): " + string.Join(", ", model.Classes) + "\n\n" +
+                    "Sınıflar (" + model.Classes.Count + "): " + string.Join(", ", SortedClasses()) + "\n\n" +
                     "Dosya: " + Path.GetFileName(model.ModelPath) +
                     (model.ModelPath == ClassifierModel.UserModelPath ? " (uygulamada eğitildi)" : " (hazır model)") + "\n" +
                     "Yöntem: 32x32 RGB pikseller + LbfgsMaximumEntropy";
@@ -159,7 +160,11 @@ namespace ImageClassifier
             }
             catch (ClassifierException ex)
             {
+                // Önceki görüntü ve tahmin ekranda kalırsa yeni dosyanın sonucu sanılabilir
+                ShowImage(null);
                 ClearPrediction();
+                lblImageInfo.Text = "Görüntü açılamadı: " + Path.GetFileName(path);
+                tsslStatus.Text = "Görüntü açılamadı: " + path;
                 ShowError(ex.Message);
             }
         }
@@ -176,6 +181,13 @@ namespace ImageClassifier
             lblPredictedLabel.Text = result.PredictedLabel;
             lblConfidence.Text = "Güven skoru: %" + (result.Confidence * 100).ToString("0.0");
             barConfidence.Value = (int)Math.Round(result.Confidence * 100);
+
+            // Tüm sınıflar, olasılığı yüksekten düşüğe (PredictionResult zaten sıralı verir)
+            lstScores.BeginUpdate();
+            lstScores.Items.Clear();
+            foreach (ClassScore score in result.Scores)
+                lstScores.Items.Add(score);
+            lstScores.EndUpdate();
         }
 
         private void ClearPrediction()
@@ -183,11 +195,57 @@ namespace ImageClassifier
             lblPredictedLabel.Text = "—";
             lblConfidence.Text = "Güven skoru: —";
             barConfidence.Value = 0;
+            lstScores.Items.Clear();
+        }
+
+        /// <summary>
+        /// Skor listesinin her satırını çizer: sınıf adı, olasılık çubuğu ve yüzde.
+        /// En olası sınıf (ilk satır) yeşil, diğerleri gri çubukla gösterilir.
+        /// </summary>
+        private void LstScores_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            e.DrawBackground();
+            if (e.Index < 0 || !(lstScores.Items[e.Index] is ClassScore score)) return;
+
+            Rectangle row = e.Bounds;
+            Graphics g = e.Graphics;
+            bool top = e.Index == 0;
+            Color textColor = top ? Color.FromArgb(21, 128, 61) : Color.FromArgb(51, 65, 85);
+
+            using (var font = new Font(lstScores.Font, top ? FontStyle.Bold : FontStyle.Regular))
+            {
+                var nameRect = new Rectangle(row.X + 2, row.Y, 92, row.Height);
+                TextRenderer.DrawText(g, score.Label, font, nameRect, textColor,
+                    TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
+
+                string percent = "%" + (score.Probability * 100).ToString("0.0");
+                var percentRect = new Rectangle(row.Right - 62, row.Y, 60, row.Height);
+                TextRenderer.DrawText(g, percent, font, percentRect, textColor,
+                    TextFormatFlags.VerticalCenter | TextFormatFlags.Right);
+            }
+
+            // Çubuk: arka plan + olasılık kadar dolu kısım
+            var barRect = new Rectangle(row.X + 98, row.Y + 8, row.Width - 98 - 70, row.Height - 16);
+            using (var back = new SolidBrush(Color.FromArgb(226, 232, 240)))
+                g.FillRectangle(back, barRect);
+            int filled = (int)Math.Round(barRect.Width * Math.Max(0f, Math.Min(1f, score.Probability)));
+            if (filled > 0)
+            {
+                using (var fill = new SolidBrush(top ? Color.FromArgb(22, 163, 74) : Color.FromArgb(148, 163, 184)))
+                    g.FillRectangle(fill, new Rectangle(barRect.X, barRect.Y, filled, barRect.Height));
+            }
         }
 
         // ---------------------------------------------------------------
         //  Yardımcılar
         // ---------------------------------------------------------------
+
+        /// <summary>Sınıf adları Türkçe alfabe sırasıyla (Ç, C'den sonra gelir).</summary>
+        private string[] SortedClasses()
+        {
+            var turkish = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+            return model.Classes.OrderBy(c => c, StringComparer.Create(turkish, ignoreCase: true)).ToArray();
+        }
 
         private void SetStatus(string text, Color color)
         {

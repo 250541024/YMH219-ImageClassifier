@@ -25,6 +25,8 @@ namespace ImageClassifier
             lblPredictedLabel = new System.Windows.Forms.Label();
             lblConfidence = new System.Windows.Forms.Label();
             barConfidence = new System.Windows.Forms.ProgressBar();
+            grpScores = new System.Windows.Forms.GroupBox();
+            lstScores = new System.Windows.Forms.ListBox();
             grpModel = new System.Windows.Forms.GroupBox();
             lblModelInfo = new System.Windows.Forms.Label();
             btnTrain = new System.Windows.Forms.Button();
@@ -33,6 +35,7 @@ namespace ImageClassifier
             pnlHeader.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pbImage).BeginInit();
             grpPrediction.SuspendLayout();
+            grpScores.SuspendLayout();
             grpModel.SuspendLayout();
             statusStrip.SuspendLayout();
             SuspendLayout();
@@ -132,7 +135,7 @@ namespace ImageClassifier
             grpPrediction.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
             grpPrediction.Location = new System.Drawing.Point(588, 144);
             grpPrediction.Name = "grpPrediction";
-            grpPrediction.Size = new System.Drawing.Size(398, 170);
+            grpPrediction.Size = new System.Drawing.Size(398, 160);
             grpPrediction.TabIndex = 4;
             grpPrediction.TabStop = false;
             grpPrediction.Text = "Tahmin";
@@ -175,15 +178,42 @@ namespace ImageClassifier
             barConfidence.Size = new System.Drawing.Size(366, 20);
             barConfidence.TabIndex = 3;
             //
+            // grpScores
+            //
+            grpScores.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            grpScores.Controls.Add(lstScores);
+            grpScores.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
+            grpScores.Location = new System.Drawing.Point(588, 314);
+            grpScores.Name = "grpScores";
+            grpScores.Size = new System.Drawing.Size(398, 150);
+            grpScores.TabIndex = 6;
+            grpScores.TabStop = false;
+            grpScores.Text = "Tüm Sınıfların Skorları";
+            //
+            // lstScores
+            //
+            lstScores.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            lstScores.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            lstScores.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            lstScores.IntegralHeight = false;
+            lstScores.ItemHeight = 28;
+            lstScores.Location = new System.Drawing.Point(12, 24);
+            lstScores.Name = "lstScores";
+            lstScores.SelectionMode = System.Windows.Forms.SelectionMode.None;
+            lstScores.Size = new System.Drawing.Size(374, 116);
+            lstScores.TabIndex = 0;
+            lstScores.TabStop = false;
+            lstScores.DrawItem += LstScores_DrawItem;
+            //
             // grpModel
             //
             grpModel.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
             grpModel.Controls.Add(btnTrain);
             grpModel.Controls.Add(lblModelInfo);
             grpModel.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            grpModel.Location = new System.Drawing.Point(588, 326);
+            grpModel.Location = new System.Drawing.Point(588, 474);
             grpModel.Name = "grpModel";
-            grpModel.Size = new System.Drawing.Size(398, 200);
+            grpModel.Size = new System.Drawing.Size(398, 172);
             grpModel.TabIndex = 5;
             grpModel.TabStop = false;
             grpModel.Text = "Model (ML.NET)";
@@ -193,14 +223,14 @@ namespace ImageClassifier
             lblModelInfo.Font = new System.Drawing.Font("Segoe UI", 9F);
             lblModelInfo.Location = new System.Drawing.Point(14, 24);
             lblModelInfo.Name = "lblModelInfo";
-            lblModelInfo.Size = new System.Drawing.Size(372, 116);
+            lblModelInfo.Size = new System.Drawing.Size(372, 92);
             lblModelInfo.TabIndex = 0;
             lblModelInfo.Text = "Model henüz yüklenmedi.";
             //
             // btnTrain
             //
             btnTrain.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            btnTrain.Location = new System.Drawing.Point(14, 146);
+            btnTrain.Location = new System.Drawing.Point(14, 120);
             btnTrain.Name = "btnTrain";
             btnTrain.Size = new System.Drawing.Size(372, 40);
             btnTrain.TabIndex = 1;
@@ -232,6 +262,7 @@ namespace ImageClassifier
             ClientSize = new System.Drawing.Size(1000, 680);
             Controls.Add(statusStrip);
             Controls.Add(grpModel);
+            Controls.Add(grpScores);
             Controls.Add(grpPrediction);
             Controls.Add(btnSelectImage);
             Controls.Add(lblImageInfo);
@@ -247,6 +278,7 @@ namespace ImageClassifier
             ((System.ComponentModel.ISupportInitialize)pbImage).EndInit();
             grpPrediction.ResumeLayout(false);
             grpPrediction.PerformLayout();
+            grpScores.ResumeLayout(false);
             grpModel.ResumeLayout(false);
             statusStrip.ResumeLayout(false);
             statusStrip.PerformLayout();
@@ -266,6 +298,8 @@ namespace ImageClassifier
         private System.Windows.Forms.Label lblPredictedLabel;
         private System.Windows.Forms.Label lblConfidence;
         private System.Windows.Forms.ProgressBar barConfidence;
+        private System.Windows.Forms.GroupBox grpScores;
+        private System.Windows.Forms.ListBox lstScores;
         private System.Windows.Forms.GroupBox grpModel;
         private System.Windows.Forms.Label lblModelInfo;
         private System.Windows.Forms.Button btnTrain;
