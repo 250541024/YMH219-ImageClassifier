@@ -15,6 +15,10 @@ C#, Windows Forms ve **ML.NET** ile yazılmış bir masaüstü uygulaması. Seç
 
 ![Tahmin](docs/screenshots/01-tahmin.png)
 
+**Toplu tahmin:** "Toplu Tahmin…" ile seçilen klasördeki (alt klasörler dahil) tüm görüntüler sınıflandırılır. Klasör adı bir sınıf adıysa (ör. `dataset	est\Çilek`) gerçek sınıf olarak kabul edilir ve doğruluk hesaplanır. Yanlış tahminler kırmızı, açılamayan dosyalar sarı satırla gösterilir. Sonuçlar CSV dosyasına kaydedilebilir.
+
+![Toplu tahmin](docs/screenshots/04-toplu-tahmin.png)
+
 **Model eğitimi:** "Modeli Veri Setiyle Yeniden Eğit" düğmesi modeli arka planda eğitir ve test doğruluğunu gösterir.
 
 ![Model eğitimi](docs/screenshots/02-model-egitimi.png)
@@ -83,6 +87,8 @@ Görüntüler depoya eklenmez (`.gitignore` → `/dataset/`); betikle indirilir.
 ### İsteğe bağlı geliştirmeler
 
 - **Üç veya daha fazla kategori:** 4 sınıf (Elma, Muz, Portakal, Çilek)
+- **Klasördeki görüntüleri toplu tahmin:** `BatchPredictor` klasörü alt klasörleriyle tarar ve her görüntüyü sınıflandırır. Tahmin arka planda çalışır (ilerleme çubuğu, iptal edilebilir). Bozuk bir dosya işlemi durdurmaz; tabloda hata mesajıyla yer alır. `dataset	est` klasöründeki 200 görüntü 0,2 saniyede tahmin edildi: 190 doğru (%95,0).
+- **Sonuçları dosyaya kaydetme:** "Sonuçları CSV'ye Kaydet…" (`CsvExporter`) her görüntü için dosya, gerçek sınıf, tahmin, güven, doğru mu, her sınıfın skoru ve hata sütunlarını yazar. Türkçe Excel'de doğrudan açılsın diye ayraç `;`, ondalık ayracı virgül, kodlama BOM'lu UTF-8'dir. Önerilen dosya adı `tahminler_yyyyMMdd_HHmmss.csv` biçimindedir (depoya eklenmez).
 - **Tüm sınıfların güven skorlarını listeleme:** "Tüm Sınıfların Skorları" bölümünde her sınıf, olasılık çubuğu ve yüzdesiyle gösterilir. En olası sınıf yeşil ve kalın yazılır (`ListBox`, `OwnerDrawFixed` ile kendi çizimimiz).
 
 ### Ek olarak
@@ -102,6 +108,7 @@ YMH219-ImageClassifier/
 └── ImageClassifier/
     ├── Program.cs
     ├── MainForm.cs / .Designer.cs   Arayüz: görüntü seçme, tahmin ve skor listesi, eğitim düğmesi
+    ├── BatchPredictionForm.cs       Toplu tahmin penceresi: sonuç tablosu, CSV'ye kaydetme
     ├── Model/
     │   └── meyve-modeli.zip         Eğitilmiş hazır model
     ├── Models/
@@ -109,12 +116,16 @@ YMH219-ImageClassifier/
     │   ├── ImagePrediction.cs       ML.NET çıktısı (PredictedLabel + Score[])
     │   ├── ClassScore.cs            Bir sınıf ve olasılığı
     │   ├── PredictionResult.cs      Tahmin sonucu (etiket, güven, tüm skorlar)
-    │   └── TrainingResult.cs        Eğitim özeti (sayılar, doğruluk, süre)
+    │   ├── TrainingResult.cs        Eğitim özeti (sayılar, doğruluk, süre)
+    │   ├── BatchPredictionItem.cs   Toplu tahminde bir dosyanın sonucu veya hatası
+    │   └── BatchPredictionSummary.cs Toplu tahmin sonuçları ve özet (doğru sayısı, doğruluk)
     └── Services/
         ├── ImageFeatureExtractor.cs Görüntü → 32x32 RGB piksel dizisi
         ├── DatasetLoader.cs         Klasör adlarını etiket olarak okur
         ├── ModelTrainer.cs          ML.NET pipeline'ı: eğitim, değerlendirme, kaydetme
         ├── ClassifierModel.cs       Modeli yükleme ve tahmin (PredictionEngine)
+        ├── BatchPredictor.cs        Klasördeki tüm görüntüleri tahmin etme
+        ├── CsvExporter.cs           Toplu tahmin sonuçlarını CSV'ye yazma
         └── ClassifierException.cs   InvalidImageException, ModelException
 ```
 
@@ -132,4 +143,4 @@ YMH219-ImageClassifier/
 - Yalnızca Windows'ta çalışır (Windows Forms ve System.Drawing).
 - Model yalnızca 4 meyve sınıfını tanır. Başka bir nesnenin görüntüsü de bu 4 sınıftan birine atanır ("bilinmeyen" sınıfı yoktur). Bu durumda güven skoru genelde düşük olur.
 - Özellikler ham piksellerdir. Veri seti beyaz arka planlı ve meyveler ortalanmış olduğu için iyi çalışır. Karmaşık arka planlı gerçek fotoğraflarda doğruluk düşer. Daha güçlü bir sonuç için ML.NET'in `ImageClassificationTrainer` (ResNet ile transfer öğrenme) kullanılabilir; ancak TensorFlow kütüphanesi ve önceden eğitilmiş model için yaklaşık 500 MB indirme gerektirir.
-- Muz bazı açılardan çilekle karışabilir (örnekte %65 güvenle doğru tahmin).
+- Muz ve çilek bazı açılardan karışabilir. Toplu tahminde 200 test görüntüsündeki 10 hatanın 8'i, döndürülmüş çilek görüntülerinin (`r_` ile başlayan dosyalar) muz sanılmasıdır. Ham piksel özellikleri döndürmeye karşı dayanıklı değildir.

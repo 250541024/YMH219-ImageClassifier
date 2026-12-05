@@ -123,6 +123,7 @@ namespace ImageClassifier
             }
 
             btnSelectImage.Enabled = model.IsLoaded && !training;
+            btnBatch.Enabled = model.IsLoaded && !training;
             btnTrain.Enabled = !training;
             btnTrain.Text = model.IsLoaded ? "Modeli Veri Setiyle Yeniden Eğit" : "Modeli Eğit";
         }
@@ -143,6 +144,24 @@ namespace ImageClassifier
 
                 if (dialog.ShowDialog(this) == DialogResult.OK)
                     ClassifyImage(dialog.FileName);
+            }
+        }
+
+        private void BtnBatch_Click(object sender, EventArgs e)
+        {
+            using (var dialog = new FolderBrowserDialog())
+            {
+                dialog.Description = "Toplu tahmin yapılacak klasörü seçin (alt klasörler de taranır)";
+                dialog.UseDescriptionForTitle = true;
+                string datasetRoot = DatasetLoader.FindDefaultDatasetRoot();
+                if (datasetRoot != null && Directory.Exists(Path.Combine(datasetRoot, "test")))
+                    dialog.InitialDirectory = Path.Combine(datasetRoot, "test");
+
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+                tsslStatus.Text = "Toplu tahmin: " + dialog.SelectedPath;
+                using (var batchForm = new BatchPredictionForm(model, dialog.SelectedPath))
+                    batchForm.ShowDialog(this);
             }
         }
 

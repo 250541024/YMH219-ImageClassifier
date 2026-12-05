@@ -20,6 +20,7 @@ namespace ImageClassifier
             pbImage = new System.Windows.Forms.PictureBox();
             lblImageInfo = new System.Windows.Forms.Label();
             btnSelectImage = new System.Windows.Forms.Button();
+            btnBatch = new System.Windows.Forms.Button();
             grpPrediction = new System.Windows.Forms.GroupBox();
             lblPredictionTitle = new System.Windows.Forms.Label();
             lblPredictedLabel = new System.Windows.Forms.Label();
@@ -119,11 +120,27 @@ namespace ImageClassifier
             btnSelectImage.ForeColor = System.Drawing.Color.White;
             btnSelectImage.Location = new System.Drawing.Point(588, 86);
             btnSelectImage.Name = "btnSelectImage";
-            btnSelectImage.Size = new System.Drawing.Size(398, 46);
+            btnSelectImage.Size = new System.Drawing.Size(196, 46);
             btnSelectImage.TabIndex = 3;
             btnSelectImage.Text = "Görüntü Seç…";
             btnSelectImage.UseVisualStyleBackColor = false;
             btnSelectImage.Click += BtnSelectImage_Click;
+            //
+            // btnBatch
+            //
+            btnBatch.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            btnBatch.BackColor = System.Drawing.Color.White;
+            btnBatch.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            btnBatch.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnBatch.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
+            btnBatch.ForeColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            btnBatch.Location = new System.Drawing.Point(790, 86);
+            btnBatch.Name = "btnBatch";
+            btnBatch.Size = new System.Drawing.Size(196, 46);
+            btnBatch.TabIndex = 7;
+            btnBatch.Text = "Toplu Tahmin…";
+            btnBatch.UseVisualStyleBackColor = false;
+            btnBatch.Click += BtnBatch_Click;
             //
             // grpPrediction
             //
@@ -264,6 +281,7 @@ namespace ImageClassifier
             Controls.Add(grpModel);
             Controls.Add(grpScores);
             Controls.Add(grpPrediction);
+            Controls.Add(btnBatch);
             Controls.Add(btnSelectImage);
             Controls.Add(lblImageInfo);
             Controls.Add(pbImage);
@@ -293,6 +311,7 @@ namespace ImageClassifier
         private System.Windows.Forms.PictureBox pbImage;
         private System.Windows.Forms.Label lblImageInfo;
         private System.Windows.Forms.Button btnSelectImage;
+        private System.Windows.Forms.Button btnBatch;
         private System.Windows.Forms.GroupBox grpPrediction;
         private System.Windows.Forms.Label lblPredictionTitle;
         private System.Windows.Forms.Label lblPredictedLabel;
